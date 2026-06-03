@@ -1,0 +1,111 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class TodoListApp extends JFrame {
+    private DefaultListModel<String> taskListModel;
+    private JList<String> taskList;
+    private JTextField taskInputField;
+
+    public TodoListApp() {
+        // 1. Setup window properties
+        setTitle("Java Swing To-Do List");
+        setSize(400, 500);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // 2. Initialize components
+        taskListModel = new DefaultListModel<>();
+        taskList = new JList<>(taskListModel);
+        taskList.setFont(new Font("Arial", Font.PLAIN, 14));
+        JScrollPane scrollPane = new JScrollPane(taskList);
+
+        taskInputField = new JTextField();
+        taskInputField.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        // 3. Create buttons
+        JButton addButton = new JButton("Add Task");
+        JButton updateButton = new JButton("Update Selected");
+        JButton removeButton = new JButton("Remove Selected");
+
+        // 4. Style buttons
+        addButton.setBackground(new Color(46, 204, 113));
+        addButton.setForeground(Color.WHITE);
+        updateButton.setBackground(new Color(52, 152, 219));
+        updateButton.setForeground(Color.WHITE);
+        removeButton.setBackground(new Color(231, 76, 60));
+        removeButton.setForeground(Color.WHITE);
+
+        // 5. Layout Panels
+        JPanel inputPanel = new JPanel(new BorderLayout(5, 5));
+        inputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
+        inputPanel.add(new JLabel("Enter Task:"), BorderLayout.WEST);
+        inputPanel.add(taskInputField, BorderLayout.CENTER);
+        inputPanel.add(addButton, BorderLayout.EAST);
+
+        JPanel actionPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+        actionPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+        actionPanel.add(updateButton);
+        actionPanel.add(removeButton);
+
+        // 6. Assemble the Frame
+        add(inputPanel, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        add(actionPanel, BorderLayout.SOUTH);
+
+        // 7. Add Button Functionality (Action Listeners)
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String task = taskInputField.getText().trim();
+                if (!task.isEmpty()) {
+                    taskListModel.addElement(task);
+                    taskInputField.setText("");
+                } else {
+                    JOptionPane.showMessageDialog(TodoListApp.this, "Task cannot be empty!", "Warning", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        }
+        );
+
+        updateButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedIndex = taskList.getSelectedIndex();
+                if (selectedIndex != -1) {
+                    String currentTask = taskListModel.getElementAt(selectedIndex);
+                    String newTask = JOptionPane.showInputDialog(TodoListApp.this, "Update task:", currentTask);
+                    if (newTask != null && !newTask.trim().isEmpty()) {
+                        taskListModel.set(selectedIndex, newTask.trim());
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(TodoListApp.this, "Please select a task to update.", "Selection Missing", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        });
+
+        removeButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedIndex = taskList.getSelectedIndex();
+                if (selectedIndex != -1) {
+                    taskListModel.remove(selectedIndex);
+                } else {
+                    JOptionPane.showMessageDialog(TodoListApp.this, "Please select a task to remove.", "Selection Missing", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        // Run GUI codes safely on the Event Dispatch Thread
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                new TodoListApp().setVisible(true);
+            }
+        });
+    }
+}
